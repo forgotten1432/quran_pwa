@@ -466,87 +466,29 @@ class _QuranReaderScreenState extends State<QuranReaderScreen>
     );
   }
 
+  // Small page-number badge at the bottom (the page slider was removed).
   Widget _buildBottomBar(ThemeData theme, EdgeInsets safePadding) {
-    final isDark = widget.isDarkMode;
-    final bottomPadding = safePadding.bottom > 0 ? safePadding.bottom : 8.0;
+    final bottomPadding = safePadding.bottom > 0 ? safePadding.bottom : 12.0;
 
-    return Container(
-      padding: EdgeInsets.only(
-        bottom: bottomPadding,
-        top: 12,
-        left: 20,
-        right: 20,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.transparent,
-            (isDark ? Colors.black : Colors.white).withAlpha(230),
-          ],
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: theme.colorScheme.surface.withAlpha(230),
+            border: Border.all(color: theme.colorScheme.primary.withAlpha(60)),
+          ),
+          child: Text(
+            'صفحة $_currentPage',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.primary,
+            ),
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 4,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-              activeTrackColor: theme.colorScheme.primary,
-              inactiveTrackColor: theme.colorScheme.primary.withAlpha(50),
-              thumbColor: theme.colorScheme.primary,
-              overlayColor: theme.colorScheme.primary.withAlpha(40),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
-            ),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Slider(
-                value: _currentPage.toDouble().clamp(1, _totalPages.toDouble()),
-                min: 1,
-                max: _totalPages.toDouble(),
-                onChanged: (val) {
-                  _goToPage(val.round());
-                },
-              ),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$_totalPages',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.colorScheme.onSurface.withAlpha(150),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: theme.colorScheme.primary.withAlpha(25),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withAlpha(60),
-                  ),
-                ),
-                child: Text(
-                  'صفحة $_currentPage',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-              const Text('1', style: TextStyle(fontSize: 12)),
-            ],
-          ),
-        ],
       ),
     );
   }
