@@ -56,6 +56,8 @@
 
   <title>القرآن الكريم</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Start downloading the app code right away, in parallel with the loader -->
+  <link rel="preload" href="main.dart.js" as="script">
 
   <style>
     /* ===== iOS-Optimized Global Styles ===== */
@@ -172,7 +174,58 @@
         loader.style.opacity = '0';
         setTimeout(() => loader.remove(), 500);
       }
+      // Tell the service worker which files were loaded before it took
+      // control (first visit), so it can cache them for offline use.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          var urls = performance.getEntriesByType('resource')
+            .map(function(e) { return e.name; })
+            .filter(function(u) { return u.indexOf(location.origin) === 0; });
+          urls.push(location.href);
+          if (reg.active) reg.active.postMessage({ type: 'cache-urls', urls: urls });
+        });
+      }
+      // A few seconds after start, download every mushaf page in the
+      // background so the whole Quran works offline.
+      setTimeout(downloadAllPages, 4000);
     });
+
+    // Downloads all page images into the service worker's page cache.
+    // Pages already cached are skipped, so an interrupted download simply
+    // continues on the next launch.
+    // Keep in sync with PAGES_CACHE in quran_sw.js and
+    // QuranIndex.totalPages in lib/data/quran_index.dart.
+    var PAGES_CACHE = 'quran-pages-v5';
+    var TOTAL_PAGES = 609;
+    async function downloadAllPages() {
+      if (!('caches' in window)) return;
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(function() {});
+        }
+        var cache = await caches.open(PAGES_CACHE);
+        var next = 1, done = 0;
+        async function worker() {
+          while (next <= TOTAL_PAGES) {
+            var n = next++;
+            var url = new URL('pages/page-' + String(n).padStart(3, '0') + '.webp', document.baseURI).href;
+            try {
+              if (!(await cache.match(url))) {
+                var res = await fetch(url);
+                if (res.ok) await cache.put(url, res);
+              }
+            } catch (e) {
+              if (!navigator.onLine) return; // offline: try again next launch
+            }
+            done++;
+          }
+        }
+        await Promise.all([worker(), worker(), worker(), worker()]);
+        console.log('Quran pages available offline:', done);
+      } catch (e) {
+        console.warn('Page download failed:', e);
+      }
+    }
 
     // iOS-specific: Prevent default touch behaviors that interfere with the app
     document.addEventListener('touchmove', function(e) {

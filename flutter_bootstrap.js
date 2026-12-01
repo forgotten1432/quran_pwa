@@ -44,6 +44,9 @@ _flutter.loader.load({
     // Load the CanvasKit renderer from this site instead of www.gstatic.com,
     // so the app also starts offline and without third-party requests.
     canvasKitBaseUrl: 'canvaskit/',
+    // Flutter's default/fallback fonts are served from this site too (Roboto
+    // in web/fonts/), not from fonts.gstatic.com, so text renders offline.
+    fontFallbackBaseUrl: 'fonts/',
   },
   // Flutter's own service worker is deprecated (and only unregisters itself);
   // offline caching is handled by quran_sw.js instead.
