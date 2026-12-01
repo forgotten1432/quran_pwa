@@ -9,6 +9,8 @@ class AppTheme {
 
   static ThemeData get lightTheme {
     return ThemeData(
+      fontFamily: 'NotoSansArabic',
+      fontFamilyFallback: const ['NotoSans'],
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.light(
@@ -56,6 +58,8 @@ class AppTheme {
 
   static ThemeData get darkTheme {
     return ThemeData(
+      fontFamily: 'NotoSansArabic',
+      fontFamilyFallback: const ['NotoSans'],
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.dark(

@@ -56,6 +56,8 @@
 
   <title>القرآن الكريم</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Start downloading the app code right away, in parallel with the loader -->
+  <link rel="preload" href="main.dart.js" as="script">
 
   <style>
     /* ===== iOS-Optimized Global Styles ===== */
@@ -171,6 +173,17 @@
       if (loader) {
         loader.style.opacity = '0';
         setTimeout(() => loader.remove(), 500);
+      }
+      // Tell the service worker which files were loaded before it took
+      // control (first visit), so it can cache them for offline use.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          var urls = performance.getEntriesByType('resource')
+            .map(function(e) { return e.name; })
+            .filter(function(u) { return u.indexOf(location.origin) === 0; });
+          urls.push(location.href);
+          if (reg.active) reg.active.postMessage({ type: 'cache-urls', urls: urls });
+        });
       }
     });
 

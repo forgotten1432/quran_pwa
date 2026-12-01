@@ -86,9 +86,10 @@ class _QuranNavigationDrawerState extends State<QuranNavigationDrawer>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            '📖',
-            style: TextStyle(fontSize: 36),
+          Icon(
+            Icons.menu_book,
+            size: 40,
+            color: isDark ? const Color(0xFFD4A853) : Colors.white,
           ),
           const SizedBox(height: 8),
           Text(

@@ -195,7 +195,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen>
     final realPageNumber = virtualPageNumber;
 
     final imageUrl =
-        'pages/page-${realPageNumber.toString().padLeft(3, '0')}.jpg';
+        'pages/page-${realPageNumber.toString().padLeft(3, '0')}.webp';
+    // Pages 3+ are stored in greyscale (smaller files); tint them to a light
+    // cream paper colour here. Pages 1-2 are the coloured opening spread.
+    final tint = realPageNumber > 2 ? const Color(0xFFFAF5E6) : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -213,6 +216,8 @@ class _QuranReaderScreenState extends State<QuranReaderScreen>
         imageUrl,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.high,
+        color: tint,
+        colorBlendMode: tint != null ? BlendMode.multiply : null,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return Center(
